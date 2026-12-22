@@ -298,10 +298,10 @@ export class LoreManagementService extends BaseAIService {
     // Build entry summaries for user prompt (use 0-based indices to match tool expectations)
     const entrySummary =
       managed
-        .map(
-          (e, i) =>
-            `[${i}]${e.isProtected ? ' [READ ONLY — imported source]' : ''} [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`,
-        )
+        .map((e, i) => {
+          const readOnly = e.isProtected ? ' [READ ONLY — imported source]' : ''
+          return `[${i}]${readOnly} [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`
+        })
         .join('\n') || 'No entries yet.'
 
     const duplicateSummary = duplicateGroups
