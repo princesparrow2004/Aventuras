@@ -75,6 +75,50 @@ describe('saveLoreSession', () => {
     expect(steps()).toEqual([])
   })
 
+  it('refuses to save updates, merges, or deletes of protected source entries', async () => {
+    const { recorder, parent } = recorded()
+    const callbacks = writes()
+    const protectedEntry = { ...entry('locked', 'Imported canon'), isProtected: true }
+
+    await expect(
+      saveLoreSession(
+        { createdEntries: [], updatedEntries: [protectedEntry], merges: [], deletedEntries: [] },
+        null,
+        callbacks,
+        recorder,
+        parent,
+      ),
+    ).rejects.toThrow('protected lorebook entry')
+    expect(callbacks.onSaveSession).not.toHaveBeenCalled()
+
+    await expect(
+      saveLoreSession(
+        { createdEntries: [], updatedEntries: [], merges: [], deletedEntries: [protectedEntry] },
+        null,
+        callbacks,
+        recorder,
+        parent,
+      ),
+    ).rejects.toThrow('protected lorebook entry')
+    expect(callbacks.onSaveSession).not.toHaveBeenCalled()
+
+    await expect(
+      saveLoreSession(
+        {
+          createdEntries: [],
+          updatedEntries: [],
+          merges: [{ sources: [protectedEntry], merged: entry('merged', 'Canon') }],
+          deletedEntries: [],
+        },
+        null,
+        callbacks,
+        recorder,
+        parent,
+      ),
+    ).rejects.toThrow('protected lorebook entry')
+    expect(callbacks.onSaveSession).not.toHaveBeenCalled()
+  })
+
   it('records nothing without a parent', async () => {
     const { recorder, steps } = recorded()
 
