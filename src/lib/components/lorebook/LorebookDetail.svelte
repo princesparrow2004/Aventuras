@@ -151,7 +151,11 @@
             class="btn-ghost rounded-lg p-2"
             onclick={() => ui.setLorebookEditMode(true)}
             disabled={isLoreManagementActive || isProtected}
-            title={isProtected ? 'Unlock the imported lorebook before editing' : isLoreManagementActive ? 'Editing disabled during lore management' : 'Edit'}
+            title={isProtected
+              ? 'Unlock the imported lorebook before editing'
+              : isLoreManagementActive
+                ? 'Editing disabled during lore management'
+                : 'Edit'}
           >
             <Pencil class="h-4 w-4" />
           </button>
@@ -159,7 +163,11 @@
             class="btn-ghost rounded-lg p-2 text-red-400 hover:text-red-300"
             onclick={handleConfirmDelete}
             disabled={isLoreManagementActive || isProtected}
-            title={isProtected ? 'Unlock the imported lorebook before deleting' : isLoreManagementActive ? 'Deletion disabled during lore management' : 'Delete'}
+            title={isProtected
+              ? 'Unlock the imported lorebook before deleting'
+              : isLoreManagementActive
+                ? 'Deletion disabled during lore management'
+                : 'Delete'}
           >
             <Trash2 class="h-4 w-4" />
           </button>
@@ -173,7 +181,10 @@
     {#if isProtected}
       <div class="mb-4 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
         <Lock class="mt-0.5 h-4 w-4 shrink-0" />
-        <p>This imported source entry is protected. It remains available to AI retrieval, but editing and deletion are disabled until the imported lorebook is unlocked.</p>
+        <p>
+          This imported source entry is protected. It remains available to AI retrieval, but editing
+          and deletion are disabled until the imported lorebook is unlocked.
+        </p>
       </div>
     {/if}
     {#if ui.lorebookEditMode}
