@@ -68,18 +68,25 @@
 
   // Lore management active state - disable editing actions
   const isLoreManagementActive = $derived(ui.loreManagementActive)
-  const importedEntries = $derived(story.lorebookEntries.filter((entry) => entry.createdBy === 'import'))
+  const importedEntries = $derived(
+    story.lorebookEntries.filter((entry) => entry.createdBy === 'import'),
+  )
   const anyImportedProtected = $derived(importedEntries.some((entry) => entry.isProtected === true))
 
   async function toggleImportedProtection() {
     try {
       await story.setImportedLorebookProtection(!anyImportedProtected)
       ui.showToast(
-        anyImportedProtected ? 'Imported lore unlocked for editing' : 'Imported lore protected from edits',
+        anyImportedProtected
+          ? 'Imported lore unlocked for editing'
+          : 'Imported lore protected from edits',
         'success',
       )
     } catch (error) {
-      ui.showToast(error instanceof Error ? error.message : 'Could not change lore protection', 'error')
+      ui.showToast(
+        error instanceof Error ? error.message : 'Could not change lore protection',
+        'error',
+      )
     }
   }
 
@@ -148,7 +155,10 @@
     isDeleting = true
     try {
       if (ids.length === 0) {
-        ui.showToast('Selected imported lore entries are protected. Unlock them before deleting.', 'info')
+        ui.showToast(
+          'Selected imported lore entries are protected. Unlock them before deleting.',
+          'info',
+        )
         return
       }
       await story.deleteLorebookEntries(ids)
@@ -181,7 +191,10 @@
     const ids = story.lorebookEntries.filter((entry) => !entry.isProtected).map((entry) => entry.id)
     try {
       if (ids.length === 0) {
-        ui.showToast('All imported lore entries are protected. Unlock them before deleting.', 'info')
+        ui.showToast(
+          'All imported lore entries are protected. Unlock them before deleting.',
+          'info',
+        )
         deleteAllDialogOpen = false
         return
       }
@@ -294,7 +307,9 @@
         size="icon"
         onclick={toggleImportedProtection}
         disabled={isLoreManagementActive}
-        title={anyImportedProtected ? 'Unlock imported lorebook entries' : 'Protect imported lorebook entries'}
+        title={anyImportedProtected
+          ? 'Unlock imported lorebook entries'
+          : 'Protect imported lorebook entries'}
       >
         {#if anyImportedProtected}<Unlock class="h-4 w-4" />{:else}<Lock class="h-4 w-4" />{/if}
       </Button>
