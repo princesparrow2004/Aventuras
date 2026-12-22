@@ -9,6 +9,7 @@
     Calendar,
     BookOpen,
     ChevronRight,
+    Lock,
   } from '@lucide/svelte'
   import { ui } from '#lib/stores/ui.svelte.ts'
   import { Checkbox } from '#lib/components/ui/checkbox/index.ts'
@@ -55,7 +56,7 @@
 
   function handleClick() {
     if (showCheckbox) {
-      ui.toggleBulkSelection(entry.id)
+      if (!entry.isProtected) ui.toggleBulkSelection(entry.id)
     } else {
       onSelect?.()
     }
@@ -79,6 +80,7 @@
         checked={isSelected}
         onCheckedChange={handleCheckboxClick}
         class="h-4 w-4"
+        disabled={entry.isProtected}
         onclick={(e) => e.stopPropagation()}
       />
     {/if}
@@ -90,6 +92,11 @@
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2">
         <span class="text-foreground truncate font-medium">{entry.name}</span>
+        {#if entry.isProtected}
+          <span class="text-amber-300 inline-flex shrink-0 items-center gap-1 text-[10px]">
+            <Lock class="h-3 w-3" /> Protected
+          </span>
+        {/if}
       </div>
       <div class="text-muted-foreground mt-0.5 flex items-center gap-2 text-xs">
         <span class="capitalize">{entry.type}</span>
