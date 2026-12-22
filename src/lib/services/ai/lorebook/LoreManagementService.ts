@@ -167,7 +167,8 @@ export class LoreManagementService extends BaseAIService {
     log('Starting lore management session', {
       storyId: context.storyId,
       entryCount: managed.length,
-      blacklisted: context.existingEntries.length - managed.length,
+      blacklisted: context.existingEntries.filter((entry) => entry.loreManagementBlacklisted).length,
+      protected: readOnlyIndices.size,
       maxIterations: this.maxIterations,
     })
 
@@ -198,7 +199,9 @@ export class LoreManagementService extends BaseAIService {
     // Groups the user (or an earlier run) already closed never reach the agent: re-arguing
     // a settled question costs a step and can only end the same way.
     const settled = context.keptSeparate ?? new Set<string>()
-    const readOnlyIndices = toolContext.readOnlyIndices ?? new Set<number>()
+    const readOnlyIndices = new Set(
+      managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
+    )
     const duplicateGroups = findDuplicateGroups(vaultEntries).filter(
       (group) =>
         !group.indices.some((index) => readOnlyIndices.has(index)) &&
@@ -244,9 +247,7 @@ export class LoreManagementService extends BaseAIService {
       generateId: () => `lm-${++changeIdCounter}`,
       removedIndices,
       preventDuplicateNames: true,
-      readOnlyIndices: new Set(
-        managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
-      ),
+      readOnlyIndices,
       chapters,
       // Fewer reads than the retrieval agent gets, and for a different reason — see
       // MAX_CHAPTER_QUERIES_LORE. No `alternative`: there is no grep here to point at.
