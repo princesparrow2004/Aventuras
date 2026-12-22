@@ -141,8 +141,13 @@ describe('LoreManagementService steps', () => {
 
   it('does not expose protected source entries to automated lore writes', async () => {
     let readResult: any
+    let updateResult: any
     script.run = async (options: any) => {
       readResult = await options.tools.read_entry.execute({ index: 0 }, {})
+      updateResult = await options.tools.update_entry.execute(
+        { index: 0, description: 'Changed source text.' },
+        {},
+      )
       return []
     }
 
@@ -162,7 +167,11 @@ describe('LoreManagementService steps', () => {
       context({ existingEntries: [protectedEntry] }),
     )
 
-    expect(readResult).toMatchObject({ found: false, error: 'Entry index 0 out of range (0--1)' })
+    expect(readResult).toMatchObject({ found: true, entry: { name: 'Imported Canon' } })
+    expect(updateResult).toMatchObject({
+      success: false,
+      error: expect.stringContaining('read-only imported source lore'),
+    })
   })
 
   it('records nothing without a parent', async () => {
