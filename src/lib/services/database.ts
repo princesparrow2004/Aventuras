@@ -2645,6 +2645,7 @@ class DatabaseService {
         entry.createdAt,
         entry.updatedAt,
         entry.loreManagementBlacklisted ? 1 : 0,
+        entry.isProtected ? 1 : 0,
         entry.branchId || null,
         entry.overridesId || null,
         entry.deleted ? 1 : 0,
@@ -2663,8 +2664,8 @@ class DatabaseService {
       `INSERT ${replace ? 'OR REPLACE ' : ''}INTO entries (
         id, story_id, name, type, description, hidden_info, aliases,
         state, adventure_state, creative_state, injection, created_by,
-        created_at, updated_at, lore_management_blacklisted, branch_id, overrides_id, deleted
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        created_at, updated_at, lore_management_blacklisted, is_protected, branch_id, overrides_id, deleted
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         entry.id,
         entry.storyId,
@@ -2736,6 +2737,10 @@ class DatabaseService {
     if (updates.loreManagementBlacklisted !== undefined) {
       setClauses.push('lore_management_blacklisted = ?')
       values.push(updates.loreManagementBlacklisted ? 1 : 0)
+    }
+    if (updates.isProtected !== undefined) {
+      setClauses.push('is_protected = ?')
+      values.push(updates.isProtected ? 1 : 0)
     }
 
     values.push(id)
@@ -3444,6 +3449,7 @@ class DatabaseService {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       loreManagementBlacklisted: row.lore_management_blacklisted === 1,
+      isProtected: row.is_protected === 1,
       branchId: row.branch_id || null,
       overridesId: row.overrides_id || null,
       deleted: row.deleted === 1,
