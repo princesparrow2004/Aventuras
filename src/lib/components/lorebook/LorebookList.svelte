@@ -143,12 +143,19 @@
   }
 
   async function handleBulkDelete() {
-    const ids = Array.from(ui.lorebookBulkSelection)
+    const ids = Array.from(ui.lorebookBulkSelection).filter((id) => {
+      const entry = story.lorebookEntries.find((item) => item.id === id)
+      return entry && !entry.isProtected
+    })
     isDeleting = true
     try {
+      if (ids.length === 0) {
+        ui.showToast('Selected imported lore entries are protected. Unlock them before deleting.', 'info')
+        return
+      }
       await story.deleteLorebookEntries(ids)
       ui.clearBulkSelection()
-      ui.showToast(`Deleted ${ids.length} entries`, 'info')
+      ui.showToast(`Deleted ${ids.length} editable entries`, 'info')
     } catch (error) {
       console.error('[LorebookList] Failed to delete entries:', error)
       ui.showToast(error instanceof Error ? error.message : 'Failed to delete entries', 'error')
