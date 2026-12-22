@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import type { Chapter } from '#lib/types/index.ts'
+import type { Chapter, Entry } from '#lib/types/index.ts'
 
 const recorder = vi.hoisted(() => ({ current: null as any }))
 vi.mock('#lib/stores/activity.svelte.ts', () => ({
@@ -137,6 +137,32 @@ describe('LoreManagementService steps', () => {
     ).rejects.toThrow('context overflow')
 
     expect(steps()[0]).toMatchObject({ status: 'failed', error: 'context overflow' })
+  })
+
+  it('does not expose protected source entries to automated lore writes', async () => {
+    let readResult: any
+    script.run = async (options: any) => {
+      readResult = await options.tools.read_entry.execute({ index: 0 }, {})
+      return []
+    }
+
+    const protectedEntry = {
+      id: 'source-1',
+      name: 'Imported Canon',
+      type: 'concept',
+      description: 'Immutable source facts.',
+      aliases: [],
+      injection: { mode: 'always', priority: 100, keywords: [] },
+      createdAt: 1,
+      loreManagementBlacklisted: false,
+      isProtected: true,
+    } as unknown as Entry
+
+    await new LoreManagementService('loreManagement' as any, 1).runSession(
+      context({ existingEntries: [protectedEntry] }),
+    )
+
+    expect(readResult).toMatchObject({ found: false, error: 'Entry index 0 out of range (0--1)' })
   })
 
   it('records nothing without a parent', async () => {
