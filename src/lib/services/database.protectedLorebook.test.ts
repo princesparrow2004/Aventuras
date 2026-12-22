@@ -75,7 +75,9 @@ describe('protected lorebook persistence', () => {
   it('includes the protection column in atomic bulk imports', async () => {
     await database.bulkInsertEntries([entry])
 
-    const [sql, params] = mocks.execute.mock.calls[0] as unknown as [string, unknown[]]
+    const [sql, params] = mocks.execute.mock.calls.find(([statement]) =>
+      String(statement).includes('INSERT INTO entries'),
+    ) as unknown as [string, unknown[]]
     expect(sql).toContain('is_protected')
     expect(params).toHaveLength(19)
     expect(params[15]).toBe(1)
