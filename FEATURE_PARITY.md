@@ -77,6 +77,7 @@ Aventuras lacks the feature. Add, remove, split, or reprioritize items as we com
 - [ ] Probability, cooldown, and budget controls
 - [ ] Per-entry enable/disable and category controls
 - [ ] Multiple attached lorebooks and chat/character overrides
+- [ ] **Protected imported lorebooks (P1):** per-lorebook read-only mode that keeps source entries available to retrieval/context injection while preventing manual edits and automated summarisation/lore-management writes; evolving story facts must be stored separately (prefer a dedicated development lorebook or equivalent isolated layer), with persistence, branch behaviour, import/export, and rollback semantics defined before implementation.
 - [ ] Entry comments, aliases, and case-sensitivity options
 - [ ] Compatibility tests using real-world lorebook fixtures
 
@@ -167,6 +168,7 @@ Record decisions here so we do not repeat investigations or lose agreed behaviou
 | Date | Feature | Finding / decision | Evidence |
 | --- | --- | --- | --- |
 | — | Roadmap created | Inventory is unassessed; no parity claims have been made yet. | — |
+| — | Protected imported lorebooks | Proposed: imported source lore remains readable/retrievable but immutable; evolving facts are written to a separate development layer. Initial code inspection found lore management writes through `LoreManagementService`/`saveLoreSession`, while context injection reads `Entry[]` independently. Need trace classifier/import/manual write paths and persistence before choosing storage design. | `docs/architecture/lore-management.md`; `docs/architecture/context-injection.md`; `src/lib/services/ai/lorebook/saveSession.ts`; `src/lib/services/ai/lorebook/sessionChanges.ts` |
 
 ## Project-wide implementation rules
 
