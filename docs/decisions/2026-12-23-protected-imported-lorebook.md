@@ -51,4 +51,5 @@ preserves the current retrieval and branch model without a risky storage rewrite
 - New AI-authored and user-authored entries remain editable and form the story's development
   material alongside the immutable imported source.
 - The database trigger also protects branch tombstones and rollback paths. Unlocking a source
-  entry is required before changing its content or deleting it.
+  entry is required before changing its content or deleting it. Explicit deletion of an entire
+  branch or story is allowed by unlocking its rows in the same transaction before removing them.
