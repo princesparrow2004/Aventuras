@@ -69,6 +69,13 @@ mod tests {
         );
 
         assert!(
+            sqlx::query("UPDATE entries SET id = 'renamed' WHERE id = 'source'")
+                .execute(&pool)
+                .await
+                .is_err()
+        );
+
+        assert!(
             sqlx::query(
                 "INSERT OR REPLACE INTO entries
                    (id, story_id, name, type, description, created_at, updated_at)
