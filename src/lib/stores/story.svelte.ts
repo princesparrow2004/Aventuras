@@ -3115,7 +3115,6 @@ class StoryStore {
 
     const ctx = this.recordContext()
     const plans = imported.map((entry) => ({
-      original: entry,
       cow: this.cowPlan('lorebook_entry', entry, ctx),
     }))
     const statements = plans.flatMap(({ cow }) => [
