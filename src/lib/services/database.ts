@@ -2687,6 +2687,7 @@ class DatabaseService {
         entry.createdAt,
         entry.updatedAt,
         entry.loreManagementBlacklisted ? 1 : 0,
+        entry.isProtected ? 1 : 0,
         entry.branchId || null,
         entry.overridesId || null,
         entry.deleted ? 1 : 0,
