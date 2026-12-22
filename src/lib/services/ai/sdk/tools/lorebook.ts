@@ -447,7 +447,10 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
 
         const previous = targetEntries[index]
         if (targetEntries === entries && readOnlyIndices?.has(index)) {
-          return { success: false, error: `Entry "${previous.name}" is read-only imported source lore. Create a separate development entry instead.` }
+          return {
+            success: false,
+            error: `Entry "${previous.name}" is read-only imported source lore. Create a separate development entry instead.`,
+          }
         }
         const changeId = generateId()
 
@@ -537,7 +540,10 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
 
         const previous = targetEntries[index]
         if (targetEntries === entries && readOnlyIndices?.has(index)) {
-          return { success: false, error: `Entry "${previous.name}" is read-only imported source lore.` }
+          return {
+            success: false,
+            error: `Entry "${previous.name}" is read-only imported source lore.`,
+          }
         }
         const changeId = generateId()
 
@@ -613,8 +619,15 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
           }
         }
 
-        if (targetEntries === entries && uniqueIndices.some((index) => readOnlyIndices?.has(index))) {
-          return { success: false, error: 'One or more selected entries are read-only imported source lore. Create a separate development entry instead.' }
+        if (
+          targetEntries === entries &&
+          uniqueIndices.some((index) => readOnlyIndices?.has(index))
+        ) {
+          return {
+            success: false,
+            error:
+              'One or more selected entries are read-only imported source lore. Create a separate development entry instead.',
+          }
         }
         const previousEntries = uniqueIndices.map((i) => targetEntries[i])
         const changeId = generateId()
