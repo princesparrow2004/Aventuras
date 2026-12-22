@@ -163,6 +163,9 @@ export class LoreManagementService extends BaseAIService {
       // Oldest first, so a new entry appends instead of reshuffling every line under it:
       // that is what keeps the prompt cacheable and the indices stable within a session.
       .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+    const readOnlyIndices = new Set(
+      managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
+    )
 
     log('Starting lore management session', {
       storyId: context.storyId,
@@ -199,9 +202,6 @@ export class LoreManagementService extends BaseAIService {
     // Groups the user (or an earlier run) already closed never reach the agent: re-arguing
     // a settled question costs a step and can only end the same way.
     const settled = context.keptSeparate ?? new Set<string>()
-    const readOnlyIndices = new Set(
-      managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
-    )
     const duplicateGroups = findDuplicateGroups(vaultEntries).filter(
       (group) =>
         !group.indices.some((index) => readOnlyIndices.has(index)) &&
