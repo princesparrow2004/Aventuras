@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => {
-  const execute = vi.fn(async () => ({ rowsAffected: 0 }))
+  const execute = vi.fn(async (_sql?: string, _params?: unknown[]) => ({ rowsAffected: 0 }))
   const select = vi.fn(async () => [] as any[])
   const close = vi.fn(async () => {})
   const connection = { execute, select, close }
