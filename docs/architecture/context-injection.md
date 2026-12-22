@@ -15,9 +15,9 @@ split because they operate on distinct data:
   quests/milestones). Runs on every narrator call regardless of retrieval mode.
 
 The lorebook retrieval pool does not exclude protected imported entries. Protection is a write
-policy only: imported source entries remain eligible for always-active, keyword and Tier 3
-retrieval exactly as before. The flag is persisted on the entry and does not change its activation
-rules. See [protected-imported-lorebook](../decisions/2026-12-23-protected-imported-lorebook.md).
+policy only: imported source entries remain eligible for always-active, keyword and Tier 3 retrieval
+exactly as before. The flag is persisted on the entry and does not change its activation rules. See
+[protected-imported-lorebook](../decisions/2026-12-23-protected-imported-lorebook.md).
 
 The world-state block's sections split on **two different axes**, and tier is not one of them.
 `[PROTAGONIST]`, `[CURRENT LOCATION]`, `[CHARACTERS PRESENT]`, `[INVENTORY]` and `[ACTIVE THREADS]`
