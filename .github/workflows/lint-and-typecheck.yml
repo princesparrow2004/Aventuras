@@ -32,10 +32,13 @@ jobs:
         run: npm run lint:ts
 
       - name: Run Type-check
+        if: always()
         run: npm run check
 
       - name: Run tests
+        if: always()
         run: npm run test:all
 
       - name: Build
+        if: always()
         run: npm run build
