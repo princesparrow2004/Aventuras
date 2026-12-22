@@ -69,15 +69,13 @@
   // Lore management active state - disable editing actions
   const isLoreManagementActive = $derived(ui.loreManagementActive)
   const importedEntries = $derived(story.lorebookEntries.filter((entry) => entry.createdBy === 'import'))
-  const allImportedProtected = $derived(
-    importedEntries.length > 0 && importedEntries.every((entry) => entry.isProtected === true),
-  )
+  const anyImportedProtected = $derived(importedEntries.some((entry) => entry.isProtected === true))
 
   async function toggleImportedProtection() {
     try {
-      await story.setImportedLorebookProtection(!allImportedProtected)
+      await story.setImportedLorebookProtection(!anyImportedProtected)
       ui.showToast(
-        allImportedProtected ? 'Imported lore unlocked for editing' : 'Imported lore protected from edits',
+        anyImportedProtected ? 'Imported lore unlocked for editing' : 'Imported lore protected from edits',
         'success',
       )
     } catch (error) {
@@ -296,9 +294,9 @@
         size="icon"
         onclick={toggleImportedProtection}
         disabled={isLoreManagementActive}
-        title={allImportedProtected ? 'Unlock imported lorebook entries' : 'Protect imported lorebook entries'}
+        title={anyImportedProtected ? 'Unlock imported lorebook entries' : 'Protect imported lorebook entries'}
       >
-        {#if allImportedProtected}<Unlock class="h-4 w-4" />{:else}<Lock class="h-4 w-4" />{/if}
+        {#if anyImportedProtected}<Unlock class="h-4 w-4" />{:else}<Lock class="h-4 w-4" />{/if}
       </Button>
     {/if}
     <Button
