@@ -37,7 +37,6 @@ import {
   type DuplicateGroup,
 } from '#lib/services/duplicates/index.ts'
 import { LoreSessionLedger, type LoreMergeResult } from './sessionChanges'
-import { isLorebookEntryProtected } from './protection'
 import { ChapterQueryBudget, MAX_CHAPTER_QUERIES_LORE } from '../sdk/tools/chapterQueries'
 import { LORE_MANAGEMENT_DEFAULTS, recentStoryBudgetChars } from '../core/defaults'
 import { loreChapterContext, loreRecentEntries, renderLoreProse } from './newChapter'
@@ -160,7 +159,7 @@ export class LoreManagementService extends BaseAIService {
     // A blacklisted entry is not the agent's business, and showing it is worse than
     // useless: it cannot act on one, but it can re-create it from scratch.
     const managed = [...context.existingEntries]
-      .filter((e) => !e.loreManagementBlacklisted && !isLorebookEntryProtected(e))
+      .filter((e) => !e.loreManagementBlacklisted)
       // Oldest first, so a new entry appends instead of reshuffling every line under it:
       // that is what keeps the prompt cacheable and the indices stable within a session.
       .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
@@ -199,8 +198,11 @@ export class LoreManagementService extends BaseAIService {
     // Groups the user (or an earlier run) already closed never reach the agent: re-arguing
     // a settled question costs a step and can only end the same way.
     const settled = context.keptSeparate ?? new Set<string>()
-    const duplicateGroups = findDuplicateGroups(vaultEntries).filter((group) =>
-      pairKeys(group.names).some((pair) => !settled.has(pair)),
+    const readOnlyIndices = toolContext.readOnlyIndices ?? new Set<number>()
+    const duplicateGroups = findDuplicateGroups(vaultEntries).filter(
+      (group) =>
+        !group.indices.some((index) => readOnlyIndices.has(index)) &&
+        pairKeys(group.names).some((pair) => !settled.has(pair)),
     )
     const dismissedGroups = new Set<DuplicateGroup>()
 
@@ -242,6 +244,9 @@ export class LoreManagementService extends BaseAIService {
       generateId: () => `lm-${++changeIdCounter}`,
       removedIndices,
       preventDuplicateNames: true,
+      readOnlyIndices: new Set(
+        managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
+      ),
       chapters,
       // Fewer reads than the retrieval agent gets, and for a different reason — see
       // MAX_CHAPTER_QUERIES_LORE. No `alternative`: there is no grep here to point at.
@@ -293,7 +298,7 @@ export class LoreManagementService extends BaseAIService {
       managed
         .map(
           (e, i) =>
-            `[${i}] [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`,
+            `[${i}]${e.isProtected ? ' [READ ONLY — imported source]' : ''} [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`,
         )
         .join('\n') || 'No entries yet.'
 
