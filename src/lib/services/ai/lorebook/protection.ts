@@ -11,6 +11,8 @@ export function assertLorebookEntryWritable(
   operation: 'update' | 'delete' | 'merge',
 ): void {
   if (isLorebookEntryProtected(entry)) {
-    throw new Error(`Cannot ${operation} protected lorebook entry "${entry.name}". Unlock imported lore first.`)
+    throw new Error(
+      `Cannot ${operation} protected lorebook entry "${entry.name}". Unlock imported lore first.`,
+    )
   }
 }
