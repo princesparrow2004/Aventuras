@@ -28,7 +28,7 @@ import type {
 } from '#lib/types/index.ts'
 import { database, type DbStatement } from '#lib/services/database.ts'
 import { errMessage } from '#lib/utils/error.ts'
-import { assertLorebookEntryWritable } from '#lib/services/ai/lorebook/protection.ts'
+import { assertLorebookEntryWritable } from '#lib/utils/lorebookProtection.ts'
 import {
   changeRecord,
   clockAfter,
