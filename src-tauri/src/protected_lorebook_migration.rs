@@ -54,7 +54,9 @@ mod tests {
                 .is_err()
         );
         assert!(
-            sqlx::query("UPDATE entries SET is_protected = 0, description = 'Changed' WHERE id = 'source'")
+            sqlx::query(
+                "UPDATE entries SET is_protected = 0, description = 'Changed' WHERE id = 'source'",
+            )
                 .execute(&pool)
                 .await
                 .is_err()
