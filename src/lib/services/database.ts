@@ -2605,7 +2605,7 @@ class DatabaseService {
     // pool, so BEGIN/COMMIT across separate execute() calls is unsafe (different
     // pool connections). A single multi-row INSERT is atomically guaranteed by
     // SQLite itself. Modern SQLite (3.32+, bundled with sqlx) supports up to
-    // 32,766 bind variables — at 18 params/row that's ~1,820 entries, well beyond
+    // 32,766 bind variables — at 19 params/row that's ~1,724 entries, well beyond
     // any realistic lorebook size.
     const columns = [
       'id',
