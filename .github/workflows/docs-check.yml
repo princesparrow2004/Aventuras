@@ -36,6 +36,9 @@ jobs:
           npm run docs:gen
           cat docs/decisions/2026-12-23-protected-imported-lorebook.md
           cat docs/README.md
+          cat docs/architecture/context-injection.md
+          cat docs/architecture/lore-management.md
+          cat docs/architecture/persistence.md
 
       - name: Check migrations in master are unchanged
         run: node scripts/check-migrations.ts --guard --base origin/master
