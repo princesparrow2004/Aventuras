@@ -80,7 +80,7 @@
         anyImportedProtected
           ? 'Imported lore unlocked for editing'
           : 'Imported lore protected from edits',
-        'success',
+        'info',
       )
     } catch (error) {
       ui.showToast(
