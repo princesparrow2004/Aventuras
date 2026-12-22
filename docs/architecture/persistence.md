@@ -72,8 +72,8 @@ The database, the native layer that moves bytes around it, and the settings blob
   for existing and newly imported rows. When enabled, SQLite triggers reject changes to source
   fields and deletion; the protection flag itself may be changed to unlock the row. The mapper and
   insert/update statement builders carry the flag, and the story store and lore-management tools
-  reject protected writes before reaching the database. Explicit whole-branch/story deletion
-  unlocks the rows inside its deletion transaction; ordinary row deletion remains blocked. See
+  reject protected writes before reaching the database. Explicit whole-branch/story deletion unlocks
+  the rows inside its deletion transaction; ordinary row deletion remains blocked. See
   [protected-imported-lorebook](../decisions/2026-12-23-protected-imported-lorebook.md).
 - **`style_reviews`** (migration 049): one row per reviewed narration; see
   [style-reviews-live-on-entries](../decisions/2026-12-04-style-reviews-live-on-entries.md).
