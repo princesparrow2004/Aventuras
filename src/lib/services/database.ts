@@ -771,8 +771,10 @@ class DatabaseService {
   }
 
   async deleteStory(id: string): Promise<void> {
-    const db = await this.getDb()
-    await db.execute('DELETE FROM stories WHERE id = ?', [id])
+    await this.transaction([
+      { sql: 'UPDATE entries SET is_protected = 0 WHERE story_id = ?', params: [id] },
+      { sql: 'DELETE FROM stories WHERE id = ?', params: [id] },
+    ])
   }
 
   // Story entries operations
@@ -2177,6 +2179,8 @@ class DatabaseService {
       { sql: 'DELETE FROM locations WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM items WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM story_beats WHERE branch_id = ?', params: [id] },
+      // Explicit branch deletion is the one operation that may remove protected rows wholesale.
+      { sql: 'UPDATE entries SET is_protected = 0 WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM entries WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM branches WHERE id = ?', params: [id] },
     ])
@@ -2619,6 +2623,7 @@ class DatabaseService {
       'created_at',
       'updated_at',
       'lore_management_blacklisted',
+      'is_protected',
       'branch_id',
       'overrides_id',
       'deleted',
