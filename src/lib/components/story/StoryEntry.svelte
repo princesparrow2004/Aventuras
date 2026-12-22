@@ -1365,9 +1365,7 @@
     }
   }
 
-
   function escapeRegExp(str: string): string {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\  function escapeRegExp(str: string): string {
     return str.replace(/[.*+?^${}()|[\]\\]/g, (m) => "\\" + m)
   }
 
@@ -1410,64 +1408,6 @@
     const pattern = entries.map((e) => escapeRegExp(e.token)).join("|")
     const regex = new RegExp(`\\b(${pattern})\\b`, "g")
 
-    return html
-      .split(/(<[^>]+>)/g)
-      .map((part) => {
-        if (part.startsWith("<")) return part
-        return part.replace(regex, (match) => {
-          const item = map.get(match.toLowerCase())
-          if (!item) return match
-          return `<img src="${item.src}" alt="${item.alt}" style="width:48px;height:48px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-right:6px;display:inline-block;" />${match}`
-        })
-      })
-      .join("")
-  }
-
-  $effect(() => {
-    if (entry.type === 'narration' && isLatestEntry && ui.streamingReasoningExpanded) {")
-  }
-
-  function injectCharacterAvatars(html: string): string {
-    if (!html || !story.characters || story.characters.length === 0) return html
-
-    const entries: Array<{ token: string; src: string; alt: string }> = []
-    const seen = new Set<string>()
-
-    for (const c of story.characters) {
-      if (!c.portrait || !c.name) continue
-      const src = normalizeImageDataUrl(c.portrait)
-      if (!src) continue
-
-      const fullName = c.name.trim()
-      if (!fullName) continue
-
-      const parts = fullName.split(/\s+/)
-      const firstName = parts[0]
-
-      const candidates = [fullName]
-      if (firstName && firstName.length >= 2 && firstName.toLowerCase() !== fullName.toLowerCase()) {
-        candidates.push(firstName)
-      }
-
-      for (const token of candidates) {
-        const key = token.toLowerCase()
-        if (!seen.has(key)) {
-          seen.add(key)
-          entries.push({ token, src, alt: fullName })
-        }
-      }
-    }
-
-    if (entries.length === 0) return html
-
-    // Sort longest first so full names match before first names
-    entries.sort((a, b) => b.token.length - a.token.length)
-
-    const map = new Map(entries.map((e) => [e.token.toLowerCase(), e]))
-    const pattern = entries.map((e) => escapeRegExp(e.token)).join("|")
-    const regex = new RegExp(`\\b(${pattern})\\b`, "g")
-
-    // Split by HTML tags so we only replace inside visible text nodes, never inside tags/attributes
     return html
       .split(/(<[^>]+>)/g)
       .map((part) => {
