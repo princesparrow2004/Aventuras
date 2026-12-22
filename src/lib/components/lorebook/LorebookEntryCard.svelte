@@ -93,7 +93,7 @@
       <div class="flex items-center gap-2">
         <span class="text-foreground truncate font-medium">{entry.name}</span>
         {#if entry.isProtected}
-          <span class="text-amber-300 inline-flex shrink-0 items-center gap-1 text-[10px]">
+          <span class="inline-flex shrink-0 items-center gap-1 text-[10px] text-amber-300">
             <Lock class="h-3 w-3" /> Protected
           </span>
         {/if}
