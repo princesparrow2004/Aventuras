@@ -3105,13 +3105,36 @@ class StoryStore {
     log('Lorebook entry updated:', owned.id)
   }
 
-  /** Protect or unlock every imported source entry in the current story's lorebook. */
+  /** Protect or unlock every imported source entry in the current story's lorebook atomically. */
   async setImportedLorebookProtection(isProtected: boolean): Promise<void> {
-    const imported = this.lorebookEntries.filter((entry) => entry.createdBy === 'import')
-    for (const entry of imported) {
-      if ((entry.isProtected === true) === isProtected) continue
-      await this.updateLorebookEntry(entry.id, { isProtected })
-    }
+    if (!this.currentStory) throw new Error('No story loaded')
+    const imported = this.lorebookEntries.filter(
+      (entry) => entry.createdBy === 'import' && (entry.isProtected === true) !== isProtected,
+    )
+    if (imported.length === 0) return
+
+    const ctx = this.recordContext()
+    const plans = imported.map((entry) => ({
+      original: entry,
+      cow: this.cowPlan('lorebook_entry', entry, ctx),
+    }))
+    const statements = plans.flatMap(({ cow }) => [
+      ...cow.statements,
+      database.updateEntryStatement(cow.entity.id, { isProtected }),
+    ])
+    const records = plans.flatMap(({ cow }) => [
+      ...cow.records,
+      this.updateRecord(ctx, 'lorebook_entry', cow.entity, { isProtected }),
+    ])
+
+    await this.commit(statements, records)
+    for (const { cow } of plans) cow.publish()
+
+    const updatedById = new Map(
+      plans.map(({ cow }) => [cow.entity.id, { ...cow.entity, isProtected }]),
+    )
+    this.lorebookEntries = this.lorebookEntries.map((entry) => updatedById.get(entry.id) ?? entry)
+    this.invalidateRetrievalCache()
   }
 
   /**
