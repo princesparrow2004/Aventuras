@@ -12,6 +12,8 @@
     Filter,
     ArrowUpDown,
     Archive,
+    Lock,
+    Unlock,
   } from '@lucide/svelte'
   import LorebookEntryCard from './LorebookEntryCard.svelte'
 
@@ -66,6 +68,22 @@
 
   // Lore management active state - disable editing actions
   const isLoreManagementActive = $derived(ui.loreManagementActive)
+  const importedEntries = $derived(story.lorebookEntries.filter((entry) => entry.createdBy === 'import'))
+  const allImportedProtected = $derived(
+    importedEntries.length > 0 && importedEntries.every((entry) => entry.isProtected === true),
+  )
+
+  async function toggleImportedProtection() {
+    try {
+      await story.setImportedLorebookProtection(!allImportedProtected)
+      ui.showToast(
+        allImportedProtected ? 'Imported lore unlocked for editing' : 'Imported lore protected from edits',
+        'success',
+      )
+    } catch (error) {
+      ui.showToast(error instanceof Error ? error.message : 'Could not change lore protection', 'error')
+    }
+  }
 
   // Filtered and sorted entries
   const filteredEntries = $derived.by(() => {
@@ -155,8 +173,13 @@
 
   async function handleDeleteAll() {
     isDeleting = true
-    const ids = story.lorebookEntries.map((e) => e.id)
+    const ids = story.lorebookEntries.filter((entry) => !entry.isProtected).map((entry) => entry.id)
     try {
+      if (ids.length === 0) {
+        ui.showToast('All imported lore entries are protected. Unlock them before deleting.', 'info')
+        deleteAllDialogOpen = false
+        return
+      }
       await story.deleteLorebookEntries(ids)
       ui.clearBulkSelection()
       ui.selectLorebookEntry(null)
@@ -260,6 +283,17 @@
 
   <!-- Action buttons -->
   <div class="flex gap-2 border-b p-3">
+    {#if importedEntries.length > 0}
+      <Button
+        variant="outline"
+        size="icon"
+        onclick={toggleImportedProtection}
+        disabled={isLoreManagementActive}
+        title={allImportedProtected ? 'Unlock imported lorebook entries' : 'Protect imported lorebook entries'}
+      >
+        {#if allImportedProtected}<Unlock class="h-4 w-4" />{:else}<Lock class="h-4 w-4" />{/if}
+      </Button>
+    {/if}
     <Button
       class="flex-1 gap-2"
       onclick={onNewEntry}
@@ -321,9 +355,9 @@
       <ConfirmModal
         bind:open={deleteAllDialogOpen}
         title="Delete all lorebook entries"
-        description={story.lorebookEntries.length === 1
-          ? "The one entry in this story's lorebook will be deleted."
-          : `All ${story.lorebookEntries.length} entries in this story's lorebook will be deleted.`}
+        description={story.lorebookEntries.filter((entry) => !entry.isProtected).length === 1
+          ? "The one editable entry in this story's lorebook will be deleted. Protected imported entries will remain."
+          : `${story.lorebookEntries.filter((entry) => !entry.isProtected).length} editable entries will be deleted. Protected imported entries will remain.`}
         action={{
           label: 'Delete',
           icon: Trash2,
