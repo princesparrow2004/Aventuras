@@ -15,7 +15,6 @@ WHEN OLD.is_protected = 1 AND (
   NEW.injection IS NOT OLD.injection OR
   NEW.created_by IS NOT OLD.created_by OR
   NEW.created_at IS NOT OLD.created_at OR
-  NEW.updated_at IS NOT OLD.updated_at OR
   NEW.lore_management_blacklisted IS NOT OLD.lore_management_blacklisted OR
   NEW.branch_id IS NOT OLD.branch_id OR
   NEW.overrides_id IS NOT OLD.overrides_id OR
