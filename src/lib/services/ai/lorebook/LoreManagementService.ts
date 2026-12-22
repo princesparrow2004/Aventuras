@@ -37,6 +37,7 @@ import {
   type DuplicateGroup,
 } from '#lib/services/duplicates/index.ts'
 import { LoreSessionLedger, type LoreMergeResult } from './sessionChanges'
+import { isLorebookEntryProtected } from './protection'
 import { ChapterQueryBudget, MAX_CHAPTER_QUERIES_LORE } from '../sdk/tools/chapterQueries'
 import { LORE_MANAGEMENT_DEFAULTS, recentStoryBudgetChars } from '../core/defaults'
 import { loreChapterContext, loreRecentEntries, renderLoreProse } from './newChapter'
@@ -159,7 +160,7 @@ export class LoreManagementService extends BaseAIService {
     // A blacklisted entry is not the agent's business, and showing it is worse than
     // useless: it cannot act on one, but it can re-create it from scratch.
     const managed = [...context.existingEntries]
-      .filter((e) => !e.loreManagementBlacklisted)
+      .filter((e) => !e.loreManagementBlacklisted && !isLorebookEntryProtected(e))
       // Oldest first, so a new entry appends instead of reshuffling every line under it:
       // that is what keeps the prompt cacheable and the indices stable within a session.
       .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
