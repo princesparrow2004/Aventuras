@@ -21,7 +21,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 import { database } from './database'
 import type { Entry } from '#lib/types/index.ts'
 
-const entry = { 
+const entry = {
   id: 'source-1',
   storyId: 'story-1',
   name: 'Imported Canon',
@@ -40,6 +40,15 @@ const entry = {
   isProtected: true,
   branchId: null,
 } as Entry
+
+const submittedStatements = () => {
+  expect(mocks.invoke).toHaveBeenCalledOnce()
+  const [, payload] = mocks.invoke.mock.calls[0] as unknown as [
+    string,
+    { statements: { sql: string; params: unknown[] }[] },
+  ]
+  return payload.statements
+}
 
 describe('protected lorebook persistence', () => {
   beforeEach(async () => {
@@ -63,31 +72,71 @@ describe('protected lorebook persistence', () => {
     expect(update.params).toEqual(expect.arrayContaining([0, entry.id]))
   })
 
+  it('includes the protection column in atomic bulk imports', async () => {
+    await database.bulkInsertEntries([entry])
+
+    const [sql, params] = mocks.execute.mock.calls[0] as unknown as [string, unknown[]]
+    expect(sql).toContain('is_protected')
+    expect(params).toHaveLength(19)
+    expect(params).toContain(1)
+  })
+
   it('restores the persisted protection flag when loading entries', async () => {
-    mocks.select.mockResolvedValueOnce([{
-      id: entry.id,
-      story_id: entry.storyId,
-      name: entry.name,
-      type: entry.type,
-      description: entry.description,
-      hidden_info: null,
-      aliases: '[]',
-      state: JSON.stringify(entry.state),
-      adventure_state: null,
-      creative_state: null,
-      injection: JSON.stringify(entry.injection),
-      created_by: 'import',
-      created_at: 1,
-      updated_at: 1,
-      lore_management_blacklisted: 0,
-      is_protected: 1,
-      branch_id: null,
-      overrides_id: null,
-      deleted: 0,
-    }])
+    mocks.select.mockResolvedValueOnce([
+      {
+        id: entry.id,
+        story_id: entry.storyId,
+        name: entry.name,
+        type: entry.type,
+        description: entry.description,
+        hidden_info: null,
+        aliases: '[]',
+        state: JSON.stringify(entry.state),
+        adventure_state: null,
+        creative_state: null,
+        injection: JSON.stringify(entry.injection),
+        created_by: 'import',
+        created_at: 1,
+        updated_at: 1,
+        lore_management_blacklisted: 0,
+        is_protected: 1,
+        branch_id: null,
+        overrides_id: null,
+        deleted: 0,
+      },
+    ])
 
     const [loaded] = await database.getEntries(entry.storyId)
 
     expect(loaded.isProtected).toBe(true)
+  })
+
+  it('unlocks protected rows only as part of an explicit branch deletion', async () => {
+    await database.deleteBranch('branch-1')
+
+    const statements = submittedStatements()
+    const unlock = statements.findIndex((statement) =>
+      statement.sql.includes('UPDATE entries SET is_protected = 0'),
+    )
+    const remove = statements.findIndex((statement) =>
+      statement.sql.includes('DELETE FROM entries WHERE branch_id = ?'),
+    )
+
+    expect(unlock).toBeGreaterThanOrEqual(0)
+    expect(remove).toBeGreaterThan(unlock)
+  })
+
+  it('unlocks protected rows only as part of an explicit story deletion', async () => {
+    await database.deleteStory('story-1')
+
+    const statements = submittedStatements()
+    expect(statements[0]).toMatchObject({
+      sql: 'UPDATE entries SET is_protected = 0 WHERE story_id = ?',
+      params: ['story-1'],
+    })
+    expect(statements[1]).toMatchObject({
+      sql: 'DELETE FROM stories WHERE id = ?',
+      params: ['story-1'],
+    })
   })
 })
