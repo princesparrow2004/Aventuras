@@ -290,6 +290,7 @@ Record decisions here so we do not repeat investigations or lose agreed behaviou
 | Date | Feature | Finding / decision | Evidence |
 | --- | --- | --- | --- |
 | — | Roadmap created | Inventory is unassessed; no parity claims have been made yet. | — |
+| 2026-12-23 | Feature-wide test coverage | Added a feature-specific test sub-checklist under all 92 individual feature candidates. Each item now requires appropriate unit/regression, integration/contract, persistence/recovery, UI/E2E, compatibility/round-trip, and failure-path tests, with test files and command outcomes recorded. These remain unassessed until each feature is investigated; no coverage is claimed merely because a checkbox exists. | `docs/development/testing.md`; existing Vitest suites; feature test sub-checklists above |
 | — | Protected imported lorebooks | Proposed: imported source lore remains readable/retrievable but immutable; evolving facts are written to a separate development layer. Initial code inspection found lore management writes through `LoreManagementService`/`saveLoreSession`, while context injection reads `Entry[]` independently. Need trace classifier/import/manual write paths and persistence before choosing storage design. | `docs/architecture/lore-management.md`; `docs/architecture/context-injection.md`; `src/lib/services/ai/lorebook/saveSession.ts`; `src/lib/services/ai/lorebook/sessionChanges.ts` |
 
 ## Project-wide implementation rules
