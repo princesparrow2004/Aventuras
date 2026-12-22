@@ -24,6 +24,13 @@ BEGIN
   SELECT RAISE(ABORT, 'Lorebook entry is protected');
 END;
 
+CREATE TRIGGER protect_lorebook_entry_replace
+BEFORE INSERT ON entries
+WHEN EXISTS (SELECT 1 FROM entries WHERE id = NEW.id AND is_protected = 1)
+BEGIN
+  SELECT RAISE(ABORT, 'Lorebook entry is protected');
+END;
+
 CREATE TRIGGER protect_lorebook_entry_delete
 BEFORE DELETE ON entries
 WHEN OLD.is_protected = 1
