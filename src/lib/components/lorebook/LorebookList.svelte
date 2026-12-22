@@ -202,7 +202,7 @@
       ui.clearBulkSelection()
       ui.selectLorebookEntry(null)
       deleteAllDialogOpen = false
-      ui.showToast(`Deleted all ${ids.length} entries`, 'info')
+      ui.showToast(`Deleted ${ids.length} editable entries`, 'info')
     } catch (error) {
       ui.showToast(error instanceof Error ? error.message : 'Failed to delete entries', 'error')
     } finally {
@@ -306,7 +306,7 @@
         variant="outline"
         size="icon"
         onclick={toggleImportedProtection}
-        disabled={isLoreManagementActive}
+        disabled={isLoreManagementActive || ui.lorebookEditMode}
         title={anyImportedProtected
           ? 'Unlock imported lorebook entries'
           : 'Protect imported lorebook entries'}
