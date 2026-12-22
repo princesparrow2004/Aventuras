@@ -63,7 +63,7 @@ describe('protected lorebook persistence', () => {
   it('writes the protection flag when inserting an entry', () => {
     const insert = database.addEntryStatement(entry)
     expect(insert.sql).toContain('is_protected')
-    expect(insert.params).toContain(1)
+    expect(insert.params[15]).toBe(1)
   })
 
   it('writes an explicit unlock without changing the source fields', () => {
@@ -78,7 +78,7 @@ describe('protected lorebook persistence', () => {
     const [sql, params] = mocks.execute.mock.calls[0] as unknown as [string, unknown[]]
     expect(sql).toContain('is_protected')
     expect(params).toHaveLength(19)
-    expect(params).toContain(1)
+    expect(params[15]).toBe(1)
   })
 
   it('restores the persisted protection flag when loading entries', async () => {
