@@ -575,6 +575,8 @@ export interface Entry {
 
   // Lore management settings
   loreManagementBlacklisted: boolean // If true, hidden from AI lore management
+  /** Imported source material can be protected while remaining available to retrieval. */
+  isProtected?: boolean
 
   // Branch support
   branchId: string | null // Branch this entry belongs to (null = main/inherited)
