@@ -11,8 +11,8 @@ active: true
 
 Imported lore is authored source material, but the story's lore-management agent also writes to the
 same story lorebook collection. Preventing writes only in the UI is insufficient: agent sessions,
-branch copy-on-write, rollback, and direct database statements can otherwise change or remove
-source entries.
+branch copy-on-write, rollback, and direct database statements can otherwise change or remove source
+entries.
 
 ## Considered Options
 
@@ -32,8 +32,8 @@ preserves the current retrieval and branch model without a risky storage rewrite
 - Good, because protected entries remain in the normal retrieval pool and can be read by the lore
   agent, while the agent can only create or edit unprotected development entries.
 - Good, because SQLite enforces protection even when a caller bypasses the UI or story store.
-- Good, because the protection flag follows branch copy-on-write and is retained by the existing
-  row mapping.
+- Good, because the protection flag follows branch copy-on-write and is retained by the existing row
+  mapping.
 - Bad, because the current story model has one lorebook collection, so the toggle protects all
   imported entries in that story/branch together rather than naming multiple import batches
   independently.
@@ -50,6 +50,6 @@ preserves the current retrieval and branch model without a risky storage rewrite
   deletes while protection is on; the protection flag itself can be changed to unlock the entry.
 - New AI-authored and user-authored entries remain editable and form the story's development
   material alongside the immutable imported source.
-- The database trigger also protects branch tombstones and rollback paths. Unlocking a source
-  entry is required before changing its content or deleting it. Explicit deletion of an entire
-  branch or story is allowed by unlocking its rows in the same transaction before removing them.
+- The database trigger also protects branch tombstones and rollback paths. Unlocking a source entry
+  is required before changing its content or deleting it. Explicit deletion of an entire branch or
+  story is allowed by unlocking its rows in the same transaction before removing them.
