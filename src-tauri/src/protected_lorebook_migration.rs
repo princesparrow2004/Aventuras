@@ -66,6 +66,17 @@ mod tests {
                 .is_err()
         );
 
+        assert!(
+            sqlx::query(
+                "INSERT OR REPLACE INTO entries
+                   (id, story_id, name, type, description, created_at, updated_at)
+                 VALUES ('source', 's1', 'Replaced Canon', 'concept', 'Changed', 1, 1)",
+            )
+            .execute(&pool)
+            .await
+            .is_err()
+        );
+
         sqlx::query("UPDATE entries SET is_protected = 0 WHERE id = 'source'")
             .execute(&pool)
             .await
