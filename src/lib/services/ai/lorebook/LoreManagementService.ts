@@ -170,7 +170,8 @@ export class LoreManagementService extends BaseAIService {
     log('Starting lore management session', {
       storyId: context.storyId,
       entryCount: managed.length,
-      blacklisted: context.existingEntries.filter((entry) => entry.loreManagementBlacklisted).length,
+      blacklisted: context.existingEntries.filter((entry) => entry.loreManagementBlacklisted)
+        .length,
       protected: readOnlyIndices.size,
       maxIterations: this.maxIterations,
     })
