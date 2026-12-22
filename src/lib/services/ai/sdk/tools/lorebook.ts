@@ -56,6 +56,8 @@ export interface LorebookEntryToolContext {
    * listed here — hidden from `list_entries`, refused by everything that takes an index.
    */
   removedIndices?: Set<number>
+  /** Indices the agent may read but must not update, delete, or merge. */
+  readOnlyIndices?: Set<number>
   /**
    * Refuse `create_entry` for a name that already exists.
    *
@@ -100,6 +102,7 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
     getLorebookEntries,
     pendingEntryStatus,
     removedIndices,
+    readOnlyIndices,
     preventDuplicateNames,
     isAutonomous,
   } = context
@@ -443,6 +446,9 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
         }
 
         const previous = targetEntries[index]
+        if (targetEntries === entries && readOnlyIndices?.has(index)) {
+          return { success: false, error: `Entry "${previous.name}" is read-only imported source lore. Create a separate development entry instead.` }
+        }
         const changeId = generateId()
 
         // Filter out undefined and empty-string values to prevent
@@ -530,6 +536,9 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
         }
 
         const previous = targetEntries[index]
+        if (targetEntries === entries && readOnlyIndices?.has(index)) {
+          return { success: false, error: `Entry "${previous.name}" is read-only imported source lore.` }
+        }
         const changeId = generateId()
 
         const pendingChange: LorebookEntryPendingChangeSchema = {
@@ -604,6 +613,9 @@ function createLorebookEntryTools(context: LorebookEntryToolContext) {
           }
         }
 
+        if (targetEntries === entries && uniqueIndices.some((index) => readOnlyIndices?.has(index))) {
+          return { success: false, error: 'One or more selected entries are read-only imported source lore. Create a separate development entry instead.' }
+        }
         const previousEntries = uniqueIndices.map((i) => targetEntries[i])
         const changeId = generateId()
 
