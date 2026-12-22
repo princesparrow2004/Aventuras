@@ -4,6 +4,8 @@ ALTER TABLE entries ADD COLUMN is_protected INTEGER NOT NULL DEFAULT 0;
 CREATE TRIGGER protect_lorebook_entry_update
 BEFORE UPDATE ON entries
 WHEN OLD.is_protected = 1 AND (
+  NEW.id IS NOT OLD.id OR
+  NEW.story_id IS NOT OLD.story_id OR
   NEW.name IS NOT OLD.name OR
   NEW.type IS NOT OLD.type OR
   NEW.description IS NOT OLD.description OR
