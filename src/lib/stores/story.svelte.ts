@@ -28,6 +28,7 @@ import type {
 } from '#lib/types/index.ts'
 import { database, type DbStatement } from '#lib/services/database.ts'
 import { errMessage } from '#lib/utils/error.ts'
+import { assertLorebookEntryWritable } from '#lib/utils/lorebookProtection.ts'
 import {
   changeRecord,
   clockAfter,
@@ -3079,6 +3080,8 @@ class StoryStore {
 
     const existing = this.lorebookEntries.find((e) => e.id === id)
     if (!existing) throw new Error('Lorebook entry not found')
+    const protectionOnly = Object.keys(updates).length === 1 && 'isProtected' in updates
+    if (existing.isProtected && !protectionOnly) assertLorebookEntryWritable(existing, 'update')
 
     const ctx = this.recordContext(opts)
     // COW: ensure entity is owned by current branch before updating
@@ -3102,6 +3105,37 @@ class StoryStore {
     log('Lorebook entry updated:', owned.id)
   }
 
+  /** Protect or unlock every imported source entry in the current story's lorebook atomically. */
+  async setImportedLorebookProtection(isProtected: boolean): Promise<void> {
+    if (!this.currentStory) throw new Error('No story loaded')
+    const imported = this.lorebookEntries.filter(
+      (entry) => entry.createdBy === 'import' && (entry.isProtected === true) !== isProtected,
+    )
+    if (imported.length === 0) return
+
+    const ctx = this.recordContext()
+    const plans = imported.map((entry) => ({
+      cow: this.cowPlan('lorebook_entry', entry, ctx),
+    }))
+    const statements = plans.flatMap(({ cow }) => [
+      ...cow.statements,
+      database.updateEntryStatement(cow.entity.id, { isProtected }),
+    ])
+    const records = plans.flatMap(({ cow }) => [
+      ...cow.records,
+      this.updateRecord(ctx, 'lorebook_entry', cow.entity, { isProtected }),
+    ])
+
+    await this.commit(statements, records)
+    for (const { cow } of plans) cow.publish()
+
+    const updatedById = new Map(
+      plans.map(({ cow }) => [cow.entity.id, { ...cow.entity, isProtected }]),
+    )
+    this.lorebookEntries = this.lorebookEntries.map((entry) => updatedById.get(entry.id) ?? entry)
+    this.invalidateRetrievalCache()
+  }
+
   /**
    * Delete a lorebook entry.
    */
@@ -3118,6 +3152,7 @@ class StoryStore {
     const ctx = this.recordContext(opts)
     const removals = ids.map((id) => {
       const existing = this.lorebookEntries.find((e) => e.id === id)
+      if (existing) assertLorebookEntryWritable(existing, 'delete')
       return existing
         ? this.deletePlan('lorebook_entry', existing, ctx)
         : { statements: [database.deleteEntryStatement(id)], records: [] }
@@ -3144,6 +3179,21 @@ class StoryStore {
     const statements: DbStatement[] = []
     const records: (WorldStateRecord | null)[] = []
     const before = this.lorebookEntries
+    const currentById = new Map(before.map((entry) => [entry.id, entry]))
+    for (const entry of writes.updates) {
+      const existing = currentById.get(entry.id)
+      if (existing) assertLorebookEntryWritable(existing, 'update')
+    }
+    for (const merge of writes.merges) {
+      for (const id of merge.sourceIds) {
+        const existing = currentById.get(id)
+        if (existing) assertLorebookEntryWritable(existing, 'merge')
+      }
+    }
+    for (const id of writes.deletes) {
+      const existing = currentById.get(id)
+      if (existing) assertLorebookEntryWritable(existing, 'delete')
+    }
     let rows = [...before]
     const find = (id: string) => rows.find((e) => e.id === id)
 

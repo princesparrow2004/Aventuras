@@ -62,6 +62,7 @@ describe('atomic branch deletion', () => {
       'DELETE FROM locations WHERE branch_id = ?',
       'DELETE FROM items WHERE branch_id = ?',
       'DELETE FROM story_beats WHERE branch_id = ?',
+      'UPDATE entries SET is_protected = 0 WHERE branch_id = ?',
       'DELETE FROM entries WHERE branch_id = ?',
       'DELETE FROM branches WHERE id = ?',
     ])

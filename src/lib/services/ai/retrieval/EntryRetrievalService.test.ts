@@ -52,6 +52,24 @@ describe('EntryRetrievalService', () => {
     enableLLMSelection: false, // Disable LLM calls for deterministic testing
   })
 
+  it('continues retrieving protected source lore for AI context', async () => {
+    const protectedSource = {
+      ...mockEntries[0],
+      id: 'protected-source',
+      name: 'Imported Canon',
+      description: 'The northern gate can only be opened by the moon sigil.',
+      isProtected: true,
+      injection: { mode: 'always', priority: 100, keywords: [] },
+    } as Entry
+
+    const result = await service.getRelevantEntries([protectedSource], 'Anything', [], {
+      storyId: undefined,
+    })
+
+    expect(result.tier1.map((item) => item.entry.name)).toContain('Imported Canon')
+    expect(result.contextBlock).toContain('The northern gate can only be opened by the moon sigil.')
+  })
+
   it('retrieves Tier 1 entries (mode === "always")', async () => {
     const result = await service.getRelevantEntries(mockEntries, '', [], { storyId: undefined })
 

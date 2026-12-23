@@ -771,8 +771,10 @@ class DatabaseService {
   }
 
   async deleteStory(id: string): Promise<void> {
-    const db = await this.getDb()
-    await db.execute('DELETE FROM stories WHERE id = ?', [id])
+    await this.transaction([
+      { sql: 'UPDATE entries SET is_protected = 0 WHERE story_id = ?', params: [id] },
+      { sql: 'DELETE FROM stories WHERE id = ?', params: [id] },
+    ])
   }
 
   // Story entries operations
@@ -2177,6 +2179,8 @@ class DatabaseService {
       { sql: 'DELETE FROM locations WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM items WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM story_beats WHERE branch_id = ?', params: [id] },
+      // Explicit branch deletion is the one operation that may remove protected rows wholesale.
+      { sql: 'UPDATE entries SET is_protected = 0 WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM entries WHERE branch_id = ?', params: [id] },
       { sql: 'DELETE FROM branches WHERE id = ?', params: [id] },
     ])
@@ -2601,7 +2605,7 @@ class DatabaseService {
     // pool, so BEGIN/COMMIT across separate execute() calls is unsafe (different
     // pool connections). A single multi-row INSERT is atomically guaranteed by
     // SQLite itself. Modern SQLite (3.32+, bundled with sqlx) supports up to
-    // 32,766 bind variables — at 18 params/row that's ~1,820 entries, well beyond
+    // 32,766 bind variables — at 19 params/row that's ~1,724 entries, well beyond
     // any realistic lorebook size.
     const columns = [
       'id',
@@ -2619,6 +2623,7 @@ class DatabaseService {
       'created_at',
       'updated_at',
       'lore_management_blacklisted',
+      'is_protected',
       'branch_id',
       'overrides_id',
       'deleted',
@@ -2645,6 +2650,7 @@ class DatabaseService {
         entry.createdAt,
         entry.updatedAt,
         entry.loreManagementBlacklisted ? 1 : 0,
+        entry.isProtected ? 1 : 0,
         entry.branchId || null,
         entry.overridesId || null,
         entry.deleted ? 1 : 0,
@@ -2663,8 +2669,8 @@ class DatabaseService {
       `INSERT ${replace ? 'OR REPLACE ' : ''}INTO entries (
         id, story_id, name, type, description, hidden_info, aliases,
         state, adventure_state, creative_state, injection, created_by,
-        created_at, updated_at, lore_management_blacklisted, branch_id, overrides_id, deleted
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        created_at, updated_at, lore_management_blacklisted, is_protected, branch_id, overrides_id, deleted
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         entry.id,
         entry.storyId,
@@ -2681,6 +2687,7 @@ class DatabaseService {
         entry.createdAt,
         entry.updatedAt,
         entry.loreManagementBlacklisted ? 1 : 0,
+        entry.isProtected ? 1 : 0,
         entry.branchId || null,
         entry.overridesId || null,
         entry.deleted ? 1 : 0,
@@ -2736,6 +2743,10 @@ class DatabaseService {
     if (updates.loreManagementBlacklisted !== undefined) {
       setClauses.push('lore_management_blacklisted = ?')
       values.push(updates.loreManagementBlacklisted ? 1 : 0)
+    }
+    if (updates.isProtected !== undefined) {
+      setClauses.push('is_protected = ?')
+      values.push(updates.isProtected ? 1 : 0)
     }
 
     values.push(id)
@@ -3444,6 +3455,7 @@ class DatabaseService {
       createdAt: row.created_at,
       updatedAt: row.updated_at,
       loreManagementBlacklisted: row.lore_management_blacklisted === 1,
+      isProtected: row.is_protected === 1,
       branchId: row.branch_id || null,
       overridesId: row.overrides_id || null,
       deleted: row.deleted === 1,

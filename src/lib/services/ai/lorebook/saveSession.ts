@@ -9,6 +9,7 @@ import type { Entry, LoreChange } from '#lib/types/index.ts'
 import type { LoreManagementCallbacks, LoreSessionWrites } from '#lib/services/generation/index.ts'
 import { describeActivityError, type ActivityReporter } from '#lib/services/activity/index.ts'
 import type { LoreManagementResult as SessionResult } from './LoreManagementService'
+import { assertLorebookEntryWritable } from './protection'
 
 /**
  * `activityParentId`: where the *Saving changes* step goes. Without one, or with nothing to write,
@@ -21,6 +22,11 @@ export async function saveLoreSession(
   activity: ActivityReporter,
   activityParentId?: string,
 ): Promise<LoreChange[]> {
+  for (const entry of session.updatedEntries) assertLorebookEntryWritable(entry, 'update')
+  for (const entry of session.deletedEntries) assertLorebookEntryWritable(entry, 'delete')
+  for (const merge of session.merges) {
+    for (const entry of merge.sources) assertLorebookEntryWritable(entry, 'merge')
+  }
   const mergedAway = new Set(session.merges.flatMap((m) => m.sources.map((e) => e.id)))
   const deletes = session.deletedEntries.filter((entry) => !mergedAway.has(entry.id))
   const creates: Entry[] = session.createdEntries.map((entry) => ({

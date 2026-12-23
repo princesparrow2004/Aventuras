@@ -63,6 +63,17 @@ every change a session makes is recorded: a session after a chapter as `chapter`
 last entry, a Tidy run as `tidy` on the last completed entry, so a revert can undo them — see
 [state-tracking.md](state-tracking.md).
 
+**Imported source entries can be protected without disappearing from the agent's context.** The
+story lorebook's Protect Imported Lorebook toggle marks every imported entry on the current
+story/branch as read-only. The lore-management prompt still includes those entries, and `read_entry`
+can inspect them; update, delete and merge tools refuse protected indices. Duplicate detection still
+sees their names, so the agent does not recreate an imported character or place. The agent creates
+or updates ordinary, unprotected entries for developments instead. The story store checks writes as
+well, and migration 050 adds SQLite triggers that reject content updates and deletes while
+protection is enabled. Only changing the protection flag is allowed until the source is unlocked.
+Branch copy-on-write carries the flag with the entry. See
+[protected-imported-lorebook](../decisions/2026-12-23-protected-imported-lorebook.md).
+
 **By default, the chapter that triggered a run arrives in full, not as a summary.** Every other
 chapter is still a `{number, title, summary}` line, but the one just written is handed over as its
 own entries — rendered `[ACTION]`/`[NARRATIVE]` by `renderLoreProse` — plus its `characters` and

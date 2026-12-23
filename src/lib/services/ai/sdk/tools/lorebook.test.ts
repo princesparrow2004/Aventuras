@@ -136,6 +136,36 @@ const entry = (name: string, aliases: string[] = []) => ({
 })
 
 describe('lore management guards', () => {
+  it('lets the lore agent read protected source entries but refuses edits and deletion', async () => {
+    const tools = createLoreManagementTools({
+      ...context,
+      entries: [entry('Imported Canon'), entry('New Development')],
+      readOnlyIndices: new Set([0]),
+    })
+
+    const read = (await tools.read_entry.execute?.({ index: 0 } as never, {} as never)) as {
+      found: boolean
+      entry?: { name: string }
+    }
+    const update = (await tools.update_entry.execute?.(
+      { index: 0, description: 'Changed canon.' } as never,
+      {} as never,
+    )) as { success: boolean; error?: string }
+    const remove = (await tools.delete_entry.execute?.({ index: 0 } as never, {} as never)) as {
+      success: boolean
+      error?: string
+    }
+    const merge = (await tools.merge_entries.execute?.(
+      { indices: [0, 1], mergedEntry: entry('Merged') } as never,
+      {} as never,
+    )) as { success: boolean; error?: string }
+
+    expect(read).toMatchObject({ found: true, entry: { name: 'Imported Canon' } })
+    expect(update).toMatchObject({ success: false, error: expect.stringContaining('read-only') })
+    expect(remove).toMatchObject({ success: false, error: expect.stringContaining('read-only') })
+    expect(merge).toMatchObject({ success: false, error: expect.stringContaining('read-only') })
+  })
+
   it('refuses to create an entry whose name already exists', async () => {
     const tools = createLoreManagementTools({
       ...context,

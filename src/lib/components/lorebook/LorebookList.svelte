@@ -12,6 +12,8 @@
     Filter,
     ArrowUpDown,
     Archive,
+    Lock,
+    Unlock,
   } from '@lucide/svelte'
   import LorebookEntryCard from './LorebookEntryCard.svelte'
 
@@ -66,6 +68,27 @@
 
   // Lore management active state - disable editing actions
   const isLoreManagementActive = $derived(ui.loreManagementActive)
+  const importedEntries = $derived(
+    story.lorebookEntries.filter((entry) => entry.createdBy === 'import'),
+  )
+  const anyImportedProtected = $derived(importedEntries.some((entry) => entry.isProtected === true))
+
+  async function toggleImportedProtection() {
+    try {
+      await story.setImportedLorebookProtection(!anyImportedProtected)
+      ui.showToast(
+        anyImportedProtected
+          ? 'Imported lore unlocked for editing'
+          : 'Imported lore protected from edits',
+        'info',
+      )
+    } catch (error) {
+      ui.showToast(
+        error instanceof Error ? error.message : 'Could not change lore protection',
+        'error',
+      )
+    }
+  }
 
   // Filtered and sorted entries
   const filteredEntries = $derived.by(() => {
@@ -125,12 +148,22 @@
   }
 
   async function handleBulkDelete() {
-    const ids = Array.from(ui.lorebookBulkSelection)
+    const ids = Array.from(ui.lorebookBulkSelection).filter((id) => {
+      const entry = story.lorebookEntries.find((item) => item.id === id)
+      return entry && !entry.isProtected
+    })
     isDeleting = true
     try {
+      if (ids.length === 0) {
+        ui.showToast(
+          'Selected imported lore entries are protected. Unlock them before deleting.',
+          'info',
+        )
+        return
+      }
       await story.deleteLorebookEntries(ids)
       ui.clearBulkSelection()
-      ui.showToast(`Deleted ${ids.length} entries`, 'info')
+      ui.showToast(`Deleted ${ids.length} editable entries`, 'info')
     } catch (error) {
       console.error('[LorebookList] Failed to delete entries:', error)
       ui.showToast(error instanceof Error ? error.message : 'Failed to delete entries', 'error')
@@ -155,13 +188,21 @@
 
   async function handleDeleteAll() {
     isDeleting = true
-    const ids = story.lorebookEntries.map((e) => e.id)
+    const ids = story.lorebookEntries.filter((entry) => !entry.isProtected).map((entry) => entry.id)
     try {
+      if (ids.length === 0) {
+        ui.showToast(
+          'All imported lore entries are protected. Unlock them before deleting.',
+          'info',
+        )
+        deleteAllDialogOpen = false
+        return
+      }
       await story.deleteLorebookEntries(ids)
       ui.clearBulkSelection()
       ui.selectLorebookEntry(null)
       deleteAllDialogOpen = false
-      ui.showToast(`Deleted all ${ids.length} entries`, 'info')
+      ui.showToast(`Deleted ${ids.length} editable entries`, 'info')
     } catch (error) {
       ui.showToast(error instanceof Error ? error.message : 'Failed to delete entries', 'error')
     } finally {
@@ -260,6 +301,19 @@
 
   <!-- Action buttons -->
   <div class="flex gap-2 border-b p-3">
+    {#if importedEntries.length > 0}
+      <Button
+        variant="outline"
+        size="icon"
+        onclick={toggleImportedProtection}
+        disabled={isLoreManagementActive || ui.lorebookEditMode}
+        title={anyImportedProtected
+          ? 'Unlock imported lorebook entries'
+          : 'Protect imported lorebook entries'}
+      >
+        {#if anyImportedProtected}<Unlock class="h-4 w-4" />{:else}<Lock class="h-4 w-4" />{/if}
+      </Button>
+    {/if}
     <Button
       class="flex-1 gap-2"
       onclick={onNewEntry}
@@ -321,9 +375,9 @@
       <ConfirmModal
         bind:open={deleteAllDialogOpen}
         title="Delete all lorebook entries"
-        description={story.lorebookEntries.length === 1
-          ? "The one entry in this story's lorebook will be deleted."
-          : `All ${story.lorebookEntries.length} entries in this story's lorebook will be deleted.`}
+        description={story.lorebookEntries.filter((entry) => !entry.isProtected).length === 1
+          ? "The one editable entry in this story's lorebook will be deleted. Protected imported entries will remain."
+          : `${story.lorebookEntries.filter((entry) => !entry.isProtected).length} editable entries will be deleted. Protected imported entries will remain.`}
         action={{
           label: 'Delete',
           icon: Trash2,

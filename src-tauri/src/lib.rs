@@ -10,6 +10,8 @@ mod db_tx;
 mod image_profiles;
 mod migration_patch;
 #[cfg(test)]
+mod protected_lorebook_migration;
+#[cfg(test)]
 mod reasoning_effort;
 mod sync;
 #[cfg(test)]
@@ -328,6 +330,12 @@ pub(crate) fn migrations() -> Vec<Migration> {
             version: 49,
             description: "style_reviews",
             sql: include_str!("../migrations/049_style_reviews.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 50,
+            description: "protected_lorebook_entries",
+            sql: include_str!("../migrations/050_protected_lorebook_entries.sql"),
             kind: MigrationKind::Up,
         },
     ]

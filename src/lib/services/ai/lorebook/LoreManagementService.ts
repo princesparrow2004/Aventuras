@@ -163,11 +163,16 @@ export class LoreManagementService extends BaseAIService {
       // Oldest first, so a new entry appends instead of reshuffling every line under it:
       // that is what keeps the prompt cacheable and the indices stable within a session.
       .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
+    const readOnlyIndices = new Set(
+      managed.flatMap((entry, index) => (entry.isProtected ? [index] : [])),
+    )
 
     log('Starting lore management session', {
       storyId: context.storyId,
       entryCount: managed.length,
-      blacklisted: context.existingEntries.length - managed.length,
+      blacklisted: context.existingEntries.filter((entry) => entry.loreManagementBlacklisted)
+        .length,
+      protected: readOnlyIndices.size,
       maxIterations: this.maxIterations,
     })
 
@@ -198,8 +203,10 @@ export class LoreManagementService extends BaseAIService {
     // Groups the user (or an earlier run) already closed never reach the agent: re-arguing
     // a settled question costs a step and can only end the same way.
     const settled = context.keptSeparate ?? new Set<string>()
-    const duplicateGroups = findDuplicateGroups(vaultEntries).filter((group) =>
-      pairKeys(group.names).some((pair) => !settled.has(pair)),
+    const duplicateGroups = findDuplicateGroups(vaultEntries).filter(
+      (group) =>
+        !group.indices.some((index) => readOnlyIndices.has(index)) &&
+        pairKeys(group.names).some((pair) => !settled.has(pair)),
     )
     const dismissedGroups = new Set<DuplicateGroup>()
 
@@ -241,6 +248,7 @@ export class LoreManagementService extends BaseAIService {
       generateId: () => `lm-${++changeIdCounter}`,
       removedIndices,
       preventDuplicateNames: true,
+      readOnlyIndices,
       chapters,
       // Fewer reads than the retrieval agent gets, and for a different reason — see
       // MAX_CHAPTER_QUERIES_LORE. No `alternative`: there is no grep here to point at.
@@ -290,10 +298,10 @@ export class LoreManagementService extends BaseAIService {
     // Build entry summaries for user prompt (use 0-based indices to match tool expectations)
     const entrySummary =
       managed
-        .map(
-          (e, i) =>
-            `[${i}] [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`,
-        )
+        .map((e, i) => {
+          const readOnly = e.isProtected ? ' [READ ONLY — imported source]' : ''
+          return `[${i}]${readOnly} [${e.type}] ${e.name}: ${e.description?.slice(0, 100) || 'No description'}`
+        })
         .join('\n') || 'No entries yet.'
 
     const duplicateSummary = duplicateGroups

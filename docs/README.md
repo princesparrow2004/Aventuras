@@ -25,3 +25,5 @@ the `AGENTS.md` their `scope` generates or an `ADR(slug)` comment. New decisions
 - Store each style review on the narration it ran after and read it from the current path, so
   reviews roll back and branch with entries and a failure never replaces guidance.
   [style-reviews-live-on-entries](decisions/2026-12-04-style-reviews-live-on-entries.md)
+- Keep imported lore readable but immutable until explicitly unlocked.
+  [protected-imported-lorebook](decisions/2026-12-23-protected-imported-lorebook.md)
