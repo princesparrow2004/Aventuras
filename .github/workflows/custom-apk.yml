@@ -97,16 +97,13 @@ jobs:
             "$RUNNER_TEMP/aventuras-aligned.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose Aventuras-ICA.apk
 
-      - name: Publish APK to GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.version.outputs.version }}
-          name: 'Aventuras v${{ steps.version.outputs.version }}'
-          target_commitish: master
-          draft: false
-          prerelease: false
-          files: Aventuras-ICA.apk
-          fail_on_unmatched_files: true
-          overwrite_files: true
+      - name: Upload APK to the versioned GitHub Release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null || {
+            echo "::error::Release $TAG does not exist yet. Create the normal release first, then dispatch this workflow again."
+            exit 1
+          }
+          gh release upload "$TAG" Aventuras-ICA.apk --clobber --repo "$GITHUB_REPOSITORY"
