@@ -33,6 +33,10 @@ state — who is present, where you are, what you carry — is tracked turn by t
   are sure of, and reconcile the stretches between them when the clock drifts.
 - **26 themes**, adjustable text size, dialogue highlighting.
 
+## User manual
+
+- [Aventuras User Manual](docs/manual/README.md) — illustrated walkthrough for setup, story creation, AI configuration, memory, lorebooks, Vault, imports/exports, media, sync, and troubleshooting.
+
 ## Guides
 
 - [Story time](guides/story-time.md) — why story time drifts, anchors and reference points,
