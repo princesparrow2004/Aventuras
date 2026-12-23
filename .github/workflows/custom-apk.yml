@@ -68,7 +68,7 @@ jobs:
 
       - name: Build Android APK
         run: |
-          NDK_HOME="$ANDROID_NDK_HOME" npx tauri android build --apk --target aarch64
+          NDK_HOME="$ANDROID_NDK_HOME" npx tauri android build --apk --target aarch64 ${{ steps.version.outputs.config-args }}
           node scripts/check_wry_injection.js
 
       - name: Decode persistent keystore
@@ -107,5 +107,6 @@ jobs:
           prerelease: false
           files: Aventuras-ICA.apk
           fail_on_unmatched_files: true
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
