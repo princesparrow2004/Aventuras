@@ -36,7 +36,7 @@ import { httpFetch } from '#lib/services/http/index.ts'
  * endpoint in `src-tauri/tauri.conf.json`, or the two platforms will offer different
  * versions of the app to their users.
  */
-const RELEASE_REPO = 'AventurasTeam/Aventuras'
+const RELEASE_REPO = 'princesparrow2004/Aventuras'
 const LATEST_RELEASE_API = `https://api.github.com/repos/${RELEASE_REPO}/releases/latest`
 const RELEASES_PAGE = `https://github.com/${RELEASE_REPO}/releases/latest`
 
