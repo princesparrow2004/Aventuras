@@ -78,13 +78,17 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/aventuras-release.keystore"
-          keytool -list -keystore "$RUNNER_TEMP/aventuras-release.keystore" -storepass "$KEYSTORE_PASS" -alias "$KEY_ALIAS" >/dev/null
+          KEYSTORE_PASS=$(printf '%s' "$KEYSTORE_PASS" | tr -d '[:space:]')
+          KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '[:space:]')
+          keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/aventuras-release.keystore" -storepass "$KEYSTORE_PASS" -alias "$KEY_ALIAS" >/dev/null
 
       - name: Sign and verify APK
         env:
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
+          KEYSTORE_PASS=$(printf '%s' "$KEYSTORE_PASS" | tr -d '[:space:]')
+          KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '[:space:]')
           UNSIGNED_APK="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk"
           test -s "$UNSIGNED_APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -f -v 4 "$UNSIGNED_APK" "$RUNNER_TEMP/aventuras-aligned.apk"
