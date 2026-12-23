@@ -77,3 +77,30 @@ jobs:
 
       - name: Run clippy
         run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -- -D warnings
+
+  migration-tests:
+    name: SQLite Migration Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@1.100.0
+
+      - name: Rust cache
+        uses: ./.github/actions/rust-cache
+        with:
+          key: migration-tests
+
+      - name: Run protected lorebook migration tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib protected_lorebook_migration -- --nocapture
